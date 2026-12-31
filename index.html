@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#0F1C2E">
 <title>极寒末日房车 · Frostbound RV</title>
-<link rel="preload" href="./frostbound_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="preload" href="./frostbound_bg.wasm?v=11" as="fetch" type="application/wasm" crossorigin>
 <style>
 html,body{margin:0;overflow:hidden;background:#0f1c2e;color:#d7eaf7;font-family:system-ui,sans-serif;overscroll-behavior:none}
 #game{display:block;width:100vw;height:100dvh;touch-action:none;outline:0}
@@ -18,7 +18,7 @@ html,body{margin:0;overflow:hidden;background:#0f1c2e;color:#d7eaf7;font-family:
 <div id="loading">FROSTBOUND RV　·　点火中</div>
 <script type="module">
 import init from './frostbound.js';
-try { await init(); } catch (error) {
+try { await init({module_or_path: new URL('./frostbound_bg.wasm?v=11', import.meta.url)}); } catch (error) {
  document.getElementById('loading').textContent = '启动失败，检查浏览器的图形加速设置';
  console.error(error);
 }
