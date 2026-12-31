@@ -6,8 +6,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111f35'/%3E%3Cpath d='M5 19h30l-7 12H12Z' fill='%23f65f32'/%3E%3Cpath stroke='%23ffdf97' stroke-width='3' stroke-linecap='round' fill='none' d='M8 19h24M13 14q4-2 0-6M20 14q4-2 0-7M27 14q4-2 0-6'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0F1C2E">
 <title>极寒末日房车 · Frostbound RV</title>
-<link rel="preload" href="./frostbound_bg.wasm?v=16.1" as="fetch" type="application/wasm" crossorigin>
-<link rel="modulepreload" href="./frostbound.js?v=16.1">
+<link rel="preload" href="./frostbound_bg.wasm?v=17" as="fetch" type="application/wasm" crossorigin>
+<link rel="modulepreload" href="./frostbound.js?v=17">
 <script>
   // Wake the browser graphics process while the module is in flight.
   // wgpu still picks the adapter, validates the surface and owns the device.
@@ -61,11 +61,11 @@ html,body{margin:0;overflow:hidden;background:#0f1c2e;color:#d7eaf7;font-family:
     <path fill="none" stroke="#ffe5ac" stroke-linecap="round" stroke-width="4" d="M38 84q8 12 20 12"/>
   </svg>
   <strong>极寒末日房车</strong><small>FROSTBOUND RV</small>
-  <p>发动机在预热，锅已经开了。</p>
+  <p>锅开了。点驾驶舱的收音机听听路况。</p>
 </div>
 <script type="module">
-import init from './frostbound.js?v=16.1';
-try { await init({module_or_path: new URL('./frostbound_bg.wasm?v=16.1', import.meta.url)}); } catch (error) {
+import init from './frostbound.js?v=17';
+try { await init({module_or_path: new URL('./frostbound_bg.wasm?v=17', import.meta.url)}); } catch (error) {
  const status = document.querySelector('#loading p');
  if (status) status.textContent = '启动失败，请检查网络和浏览器的图形加速设置。';
  console.error(error);
