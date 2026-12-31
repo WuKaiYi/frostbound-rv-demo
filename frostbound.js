@@ -1,3 +1,47 @@
+// Browser-only adapter for the pipeline calls emitted by wasm-bindgen.
+// wgpu 27 takes synchronous handles. During scene creation only, register
+// each asynchronous pipeline under a stable key and release the first frame
+// from Game::new when all of them are ready. No browser APIs are patched.
+const rvPipeline = Symbol('rvPipeline');
+let rvLoading = true;
+const rvPending = [];
+
+function rvBuild(device, desc, create) {
+    const parallel = create + 'Async';
+    const canvas = document.getElementById('game');
+    if (!rvLoading || !canvas || typeof device[parallel] !== 'function' ||
+        new URLSearchParams(location.search).has('serial')) {
+        return device[create](desc);
+    }
+
+    const slot = { [rvPipeline]: null };
+    let job;
+    try {
+        job = device[parallel](desc);
+    } catch (_) {
+        return device[create](desc);
+    }
+    if (!rvPending.length) {
+        // Collect every descriptor created synchronously in this turn.
+        canvas.rvGpuReady = Promise.resolve().then(() => {
+            rvLoading = false;
+            return Promise.all(rvPending.splice(0)).then(() => undefined);
+        });
+    }
+    rvPending.push(job.then(
+        compiled => { slot[rvPipeline] = compiled; },
+        error => {
+            console.warn('Retrying a WebGPU pipeline synchronously', desc.label, error);
+            slot[rvPipeline] = device[create](desc);
+        }
+    ));
+    return slot;
+}
+
+function rvBind(encoder, handle) {
+    encoder.setPipeline(handle[rvPipeline] ?? handle);
+}
+
 export function start() {
     wasm.start();
 }
@@ -395,7 +439,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbg_createComputePipeline_78a3fff4e7d451a8: function(arg0, arg1) {
-            const ret = arg0.createComputePipeline(arg1);
+            const ret = rvBuild(arg0,arg1,'createComputePipeline');
             return ret;
         },
         __wbg_createElement_8706dc39bcfdd837: function() { return handleError(function (arg0, arg1, arg2) {
@@ -438,7 +482,7 @@ function __wbg_get_imports() {
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
         __wbg_createRenderPipeline_85bfa708d8eb4c24: function() { return handleError(function (arg0, arg1) {
-            const ret = arg0.createRenderPipeline(arg1);
+            const ret = rvBuild(arg0,arg1,'createRenderPipeline');
             return ret;
         }, arguments); },
         __wbg_createRenderbuffer_04e3fbffb3c7d111: function(arg0) {
@@ -909,6 +953,10 @@ function __wbg_get_imports() {
             const ret = arg0[arg1 >>> 0];
             return ret;
         },
+        __wbg_get_f60da4b03334108f: function() { return handleError(function (arg0, arg1) {
+            const ret = Reflect.get(arg0, arg1);
+            return ret;
+        }, arguments); },
         __wbg_get_unchecked_d336d9096ad9175f: function(arg0, arg1) {
             const ret = arg0[arg1 >>> 0];
             return ret;
@@ -964,6 +1012,16 @@ function __wbg_get_imports() {
             let result;
             try {
                 result = arg0 instanceof HTMLCanvasElement;
+            } catch (_) {
+                result = false;
+            }
+            const ret = result;
+            return ret;
+        },
+        __wbg_instanceof_Promise_ae604348054a7a8a: function(arg0) {
+            let result;
+            try {
+                result = arg0 instanceof Promise;
             } catch (_) {
                 result = false;
             }
@@ -1516,10 +1574,10 @@ function __wbg_get_imports() {
             arg0.setIndexBuffer(arg1, __wbindgen_enum_GpuIndexFormat[arg2], arg3);
         },
         __wbg_setPipeline_c91e0c8670443991: function(arg0, arg1) {
-            arg0.setPipeline(arg1);
+            rvBind(arg0,arg1);
         },
         __wbg_setPipeline_e6ea6756d71b19a7: function(arg0, arg1) {
-            arg0.setPipeline(arg1);
+            rvBind(arg0,arg1);
         },
         __wbg_setPointerCapture_041109749f751c42: function() { return handleError(function (arg0, arg1) {
             arg0.setPointerCapture(arg1);
