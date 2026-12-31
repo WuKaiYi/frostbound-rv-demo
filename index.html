@@ -3,23 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23111f35'/%3E%3Cpath d='M5 19h30l-7 12H12Z' fill='%23f65f32'/%3E%3Cpath stroke='%23ffdf97' stroke-width='3' stroke-linecap='round' fill='none' d='M8 19h24M13 14q4-2 0-6M20 14q4-2 0-7M27 14q4-2 0-6'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0F1C2E">
 <title>极寒末日房车 · Frostbound RV</title>
-<link rel="preload" href="./frostbound_bg.wasm?v=14" as="fetch" type="application/wasm" crossorigin>
+<link rel="preload" href="./frostbound_bg.wasm?v=16" as="fetch" type="application/wasm" crossorigin>
+<link rel="modulepreload" href="./frostbound.js?v=16">
+<script>
+  // Wake the browser graphics process while the module is in flight.
+  // wgpu still picks the adapter, validates the surface and owns the device.
+  if (navigator.gpu && !location.search.includes('webgl')) {
+    navigator.gpu.requestAdapter().catch(() => {});
+  }
+</script>
 <style>
 html,body{margin:0;overflow:hidden;background:#0f1c2e;color:#d7eaf7;font-family:system-ui,sans-serif;overscroll-behavior:none}
 #game{display:block;width:100vw;height:100dvh;touch-action:none;outline:0}
-#loading{position:fixed;inset:0;display:grid;place-content:center;letter-spacing:.13em;font-size:15px;pointer-events:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;isolation:isolate;color:#fdf0ce;background:radial-gradient(ellipse at 50% 150%,#4276a1,#122b4c 49%,#071527 90%);pointer-events:none}
+#loading .hills{position:absolute;bottom:0;left:0;width:100%;height:43%;z-index:-1}
+#loading .flakes{position:absolute;inset:0;background:radial-gradient(1px 1px at 10% 30%,#bedfff,transparent 92%) 0 0/43px 78px,
+  radial-gradient(1.4px 1.5px at 57% 72%,#b3cdeb,transparent 96%) 0 0/133px 85px;
+  mask-image:linear-gradient(#000,transparent 85%);z-index:-1;animation:fall 4s linear infinite}
+#loading .stove{width:clamp(96px,16vh,186px);filter:drop-shadow(0 4px 21px #ff963132)}
+#loading .steam{animation:curl 1.36s ease-in-out alternate infinite}
+#loading .steam:nth-child(2){animation-delay:-.91s}
+#loading .steam:nth-child(3){animation-delay:-.44s}
+#loading strong{font:bold clamp(24px,4.2vh,46px)/1.25 system-ui,sans-serif;letter-spacing:.098em;text-shadow:0 3px #07162a}
+#loading small{font:700 clamp(10px,1.5vh,14px)/2.4 system-ui,sans-serif;letter-spacing:.29em;color:#ffbf62}
+#loading p{font:500 14px/1.65 system-ui,sans-serif;letter-spacing:.06em;margin:20px 20px 0;color:#b9d9e6}
+@keyframes curl{to{opacity:.55;transform:translate(1.8px,-5px)}}
+@keyframes fall{to{background-position:43px 78px,133px 170px}}
+@media(prefers-reduced-motion:reduce){#loading .flakes,#loading .steam{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="极寒末日房车" tabindex="0"></canvas>
-<div id="loading">FROSTBOUND RV　·　点火中</div>
+<div id="loading" role="status">
+  <div class="flakes"></div>
+  <svg class="hills" aria-hidden="true" viewBox="0 0 1200 330" preserveAspectRatio="none">
+    <path fill="#24425f" d="M0 122 66 86 88 101 136 67 167 92 241 34 332 134 349 112 411 159 452 120 538 190 658 178 758 99 827 146 932 42 960 72 1013 31 1067 115 1135 62 1200 114V330H0Z"/>
+    <path fill="#7292ab" d="m91 99 45-32 31 25-27-10-17 20 5-17zm95-21 55-44 65 70-66-53 6 21-17-8-15 22 2-20zM902 72l30-30 28 30-28-15zm58 0 53-41 54 84-50-54 4 19-19-21-22 30 12-30z"/>
+    <path fill="#162d48" d="M0 166 90 128 175 189 241 135 378 219 541 242 702 218 746 180 858 213 922 128 992 186 1044 144 1200 191V330H0Z"/>
+    <path fill="#0b1d33" d="M0 194 105 231 186 212 278 251 550 279 774 258 897 239 981 246 1200 179V330H0Z"/>
+  </svg>
+  <svg class="stove" viewBox="0 0 160 136" aria-hidden="true">
+    <g fill="none" stroke="#ffe0a6" stroke-linecap="round" stroke-width="6">
+      <path class="steam" d="M56 40C40 30 69 23 53 14"/>
+      <path class="steam" d="M81 39C61 26 94 23 77 10"/>
+      <path class="steam" d="M105 40C90 29 119 25 103 15"/>
+    </g>
+    <path fill="#492b32" stroke="#ffbf6b" stroke-width="5" d="M23 69H7v12h27m103-12h16v12h-26"/>
+    <path fill="#df4b2e" stroke="#251e2a" stroke-width="4" d="M22 64h116q-6 39-37 43H59Q29 103 22 64Z"/>
+    <ellipse cx="80" cy="64" rx="59" ry="13" fill="#feaf36" stroke="#ffe5ac" stroke-width="5"/>
+    <path d="m113 64 21-39m-11 39 24-34" stroke="#ea8046" stroke-linecap="round" stroke-width="5"/>
+    <path fill="#fff0ce" d="M41 65a10 10 0 0 1 20 0m6-4a9 9 0 0 1 18 0m3 6a11 11 0 0 1 22 0"/>
+    <path fill="#ffb548" d="M48 109h64l5 8H43Z"/>
+    <path fill="none" stroke="#ffe5ac" stroke-linecap="round" stroke-width="4" d="M38 84q8 12 20 12"/>
+  </svg>
+  <strong>极寒末日房车</strong><small>FROSTBOUND RV</small>
+  <p>发动机在预热，锅已经开了。</p>
+</div>
 <script type="module">
-import init from './frostbound.js?v=14';
-try { await init({module_or_path: new URL('./frostbound_bg.wasm?v=14', import.meta.url)}); } catch (error) {
- document.getElementById('loading').textContent = '启动失败，检查浏览器的图形加速设置';
+import init from './frostbound.js?v=16';
+try { await init({module_or_path: new URL('./frostbound_bg.wasm?v=16', import.meta.url)}); } catch (error) {
+ const status = document.querySelector('#loading p');
+ if (status) status.textContent = '启动失败，请检查网络和浏览器的图形加速设置。';
  console.error(error);
 }
 </script>
