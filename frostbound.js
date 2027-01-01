@@ -551,6 +551,10 @@ function __wbg_get_imports() {
         __wbg_cullFace_b68e4df62b5753d9: function(arg0, arg1) {
             arg0.cullFace(arg1 >>> 0);
         },
+        __wbg_currentTime_11dd6b385e160fca: function(arg0) {
+            const ret = arg0.currentTime;
+            return ret;
+        },
         __wbg_debug_da9343857605278c: function(arg0) {
             console.debug(arg0);
         },
@@ -2187,6 +2191,9 @@ function __wbg_get_imports() {
         __wbg_start_397ef557f1eb196e: function(arg0) {
             arg0.start();
         },
+        __wbg_start_ce2a1203a188d70e: function() { return handleError(function (arg0, arg1) {
+            arg0.start(arg1);
+        }, arguments); },
         __wbg_state_40dfffb1a5452503: function(arg0) {
             const ret = arg0.state;
             return (__wbindgen_enum_AudioContextState.indexOf(ret) + 1 || 4) - 1;
